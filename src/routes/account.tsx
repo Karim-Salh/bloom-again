@@ -71,6 +71,14 @@ function AccountPage() {
   }, [a.saveError, user]);
 
   const latestScreening = useMemo(() => screenings.at(-1), [screenings]);
+  const recentMoodSummary = useMemo(() => moods.slice(-7).reverse().map((entry) => {
+    const date = new Date(`${entry.date}T12:00:00`).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB");
+    return `${date} · ${t.moods[entry.mood]}`;
+  }).join("  ·  "), [lang, moods, t.moods]);
+  const recentScreeningSummary = useMemo(() => screenings.slice(-5).reverse().map((entry) => {
+    const date = new Date(entry.date).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB");
+    return `${date} · ${entry.total}${entry.safety ? " ⚠" : ""}`;
+  }).join("  ·  "), [lang, screenings]);
 
   const submitAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -106,7 +114,10 @@ function AccountPage() {
     setBusy(true);
     const { error } = await supabase.from("profiles").upsert({ id: user.id, display_name: profileName.trim(), updated_at: new Date().toISOString() });
     setBusy(false);
-    if (error) return toast.error(a.saveError);
+    if (error) {
+      toast.error(a.saveError);
+      return;
+    }
     toast.success(a.saved);
   };
 
@@ -177,8 +188,8 @@ function AccountPage() {
                   <ProgressStat label={a.latestScore} value={latestScreening ? `${latestScreening.total} / 30` : "—"} />
                 </div>
                 {moods.length === 0 && screenings.length === 0 && <p className="mt-4 text-sm text-muted-foreground">{a.noProgress}</p>}
-                <p className="mt-4 text-sm text-muted-foreground">{a.moodEntries}: {moods.slice(-7).reverse().map((entry) => `${new Date(`${entry.date}T12:00:00`).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB")} · ${t.moods[entry.mood]}`).join("  ·  ")}</p>}
-                {screenings.length > 0 && <p className="mt-2 text-sm text-muted-foreground">{a.screenings}: {screenings.slice(-5).reverse().map((entry) => `${new Date(entry.date).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB")} · ${entry.total}${entry.safety ? " ⚠" : ""}`).join("  ·  ")}</p>}
+                {moods.length > 0 && <p className="mt-4 text-sm text-muted-foreground">{a.moodEntries}: {recentMoodSummary}</p>}
+                {screenings.length > 0 && <p className="mt-2 text-sm text-muted-foreground">{a.screenings}: {recentScreeningSummary}</p>}
               </section>
             </div>
           ) : (
