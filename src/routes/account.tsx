@@ -61,7 +61,7 @@ function AccountPage() {
     ]).then(([profile, moodData, epdsData]) => {
       if (!active) return;
       if (profile.error) throw profile.error;
-      setProfileName(profile.data?.display_name ?? String(user.user_metadata.display_name ?? ""));
+      setProfileName(profile.data?.display_name ?? String(user.user_metadata["display_name"] ?? ""));
       setMoods(moodData);
       setScreenings(epdsData);
     }).catch(() => {
