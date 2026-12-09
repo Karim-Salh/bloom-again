@@ -15,6 +15,13 @@
       "when": 1794341097706,
       "tag": "0001_add_optional_accounts_and_private_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796833650540,
+      "tag": "0002_tighten_role_and_site_settings_access",
+      "breakpoints": true
     }
   ]
 }
